@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InfluMatch — Influencer Discovery</title>
+<style>
+:root {
+  --bg:      #0f172a;
+  --sur:     #1e293b;
+  --sur2:    #273549;
+  --bdr:     #334155;
+  --pri:     #6366f1;
+  --pri2:    #4f46e5;
+  --acc:     #f59e0b;
+  --txt:     #e2e8f0;
+  --muted:   #94a3b8;
+  --green:   #10b981;
+  --red:     #ef4444;
+  --orange:  #f97316;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* Header */
+header{background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:1px solid var(--bdr);padding:14px 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.logo{font-size:1.4rem;font-weight:900;color:var(--pri);letter-spacing:-.5px}
+.logo span{color:var(--acc)}
+.tagline{color:var(--muted);font-size:.82rem}
+
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px}
+
+/* Card */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:22px;margin-bottom:18px}
+.card-title{font-size:.95rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.step{background:var(--pri);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+
+/* Platform tabs */
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--sur);border-radius:10px;padding:4px;border:1px solid var(--bdr)}
+.tab-btn{flex:1;padding:9px 14px;border:none;border-radius:7px;cursor:pointer;font-size:.88rem;font-weight:600;background:transparent;color:var(--muted);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab-btn.active{background:var(--sur2);color:var(--txt)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.yt-dot,.ig-dot{width:9px;height:9px;border-radius:50%}
+.yt-dot{background:#ff0000}.ig-dot{background:#e1306c}
+
+/* Form */
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+input,textarea,select{width:100%;background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:9px 13px;color:var(--txt);font-size:.88rem;outline:none;transition:border-color .2s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--pri)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+textarea{resize:vertical;min-height:75px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:580px){.row2{grid-template-columns:1fr}}
+.hint{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.55}
+
+/* Buttons */
+.btn{padding:10px 20px;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-pri{background:var(--pri);color:#fff}.btn-pri:hover:not(:disabled){background:var(--pri2)}
+.btn-sec{background:var(--sur2);color:var(--txt);border:1px solid var(--bdr)}.btn-sec:hover:not(:disabled){background:var(--bdr)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:5px 11px;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;border:1px solid var(--bdr);background:var(--sur2);color:var(--txt)}
+.btn-sm:hover{background:var(--bdr)}
+.btn-grp{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+
+/* Error / Info */
+.err{color:var(--red);font-size:.82rem;margin-top:7px;padding:8px 12px;background:rgba(239,68,68,.1);border-radius:6px;border-left:3px solid var(--red);display:none}
+.info{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.3);border-radius:8px;padding:11px 15px;font-size:.8rem;color:var(--muted);line-height:1.6}
+.info a{color:var(--pri);text-decoration:none}.info a:hover{text-decoration:underline}
+.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:11px 15px;font-size:.82rem;color:#fbbf24;line-height:1.6}
+.divider{border:none;border-top:1px solid var(--bdr);margin:18px 0}
+
+/* Seed profile */
+.pf{display:flex;flex-direction:column;gap:14px}
+.pf-head{display:flex;align-items:center;gap:14px}
+.pf-head img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--pri);flex-shrink:0}
+.pf-name{font-size:1.05rem;font-weight:700}
+.pf-handle{color:var(--muted);font-size:.82rem;margin:2px 0}
+.cat-badge{display:inline-block;background:rgba(99,102,241,.2);color:#a5b4fc;border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:600;margin-top:3px}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.stats4{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--sur2);border-radius:8px;padding:11px;text-align:center}
+.stat-v{display:block;font-size:1.15rem;font-weight:800}
+.stat-l{display:block;font-size:.72rem;color:var(--muted);margin-top:1px}
+.sec-lbl{font-size:.75rem;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--sur2);border:1px solid var(--bdr);border-radius:20px;padding:3px 10px;font-size:.75rem;color:var(--muted)}
+
+/* Keyword Selector */
+.kw-card{background:var(--sur);border:1.5px solid var(--pri);border-radius:12px;padding:18px 22px;margin-bottom:18px}
+.kw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.kw-title{font-size:.92rem;font-weight:700}
+.kw-sub{font-size:.78rem;color:var(--muted);margin-top:2px;line-height:1.5}
+.kw-grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.kw-tog{cursor:pointer;padding:5px 12px;border-radius:20px;font-size:.78rem;border:1px solid var(--bdr);background:var(--sur2);color:var(--muted);user-select:none;transition:all .15s}
+.kw-tog.on{background:rgba(99,102,241,.2);color:#a5b4fc;border-color:var(--pri);font-weight:600}
+.kw-count{font-size:.78rem;color:var(--muted)}
+.kw-count b{color:var(--pri)}
+
+/* Filters */
+.filter-bar{background:var(--sur2);border:1px solid var(--bdr);border-radius:10px;padding:14px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.filter-bar label{font-size:.73rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.filter-bar input,.filter-bar select{padding:7px 10px;font-size:.83rem;border-radius:7px}
+
+/* Progress */
+.prog-wrap{margin-top:10px;display:none}
+.prog-outer{background:var(--bdr);border-radius:10px;height:5px;overflow:hidden}
+.prog-inner{height:100%;background:var(--pri);border-radius:10px;transition:width .35s}
+.prog-lbl{font-size:.75rem;color:var(--muted);margin-top:5px}
+
+/* Results */
+.res-ctrl{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.res-count{font-size:.87rem;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:15px}
+@media(max-width:660px){.grid{grid-template-columns:1fr}}
+
+/* Channel card */
+.ch-card{background:var(--sur2);border:1px solid var(--bdr);border-radius:12px;padding:16px;position:relative;transition:border-color .2s}
+.ch-card:hover{border-color:var(--pri)}
+.manual-card{border-color:var(--acc)}
+.manual-badge{position:absolute;top:10px;right:10px;background:var(--acc);color:#000;font-size:.67rem;font-weight:700;padding:2px 8px;border-radius:20px}
+.deep-badge{position:absolute;top:10px;right:10px;background:rgba(99,102,241,.25);color:#a5b4fc;border:1px solid var(--pri);font-size:.67rem;font-weight:700;padding:2px 8px;border-radius:20px}
+.ch-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.ch-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--bdr)}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-handle{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:6px;margin:2px 0}
+.cat-sm{display:inline-block;background:rgba(99,102,241,.15);color:#a5b4fc;border-radius:20px;padding:1px 8px;font-size:.68rem;font-weight:600;margin-top:3px}
+.visit{display:inline-flex;align-items:center;gap:3px;background:rgba(255,0,0,.12);color:#ff5555;border:1px solid rgba(255,0,0,.25);border-radius:5px;padding:2px 7px;font-size:.7rem;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.visit:hover{background:rgba(255,0,0,.22)}
+.score-col{text-align:center;flex-shrink:0;min-width:58px}
+.score-n{display:block;font-size:1.75rem;font-weight:900;line-height:1}
+.score-tag{display:block;font-size:.62rem;font-weight:700;text-transform:uppercase;margin-top:2px}
+
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.mini span{font-size:.75rem;background:var(--sur);border:1px solid var(--bdr);border-radius:5px;padding:2px 7px;color:var(--muted)}
+
+.act-active{display:inline-flex;align-items:center;gap:3px;background:rgba(16,185,129,.15);color:#10b981;border-radius:20px;padding:2px 8px;font-size:.68rem;font-weight:700}
+.act-semi{display:inline-flex;align-items:center;gap:3px;background:rgba(245,158,11,.15);color:#f59e0b;border-radius:20px;padding:2px 8px;font-size:.68rem;font-weight:700}
+.act-dead{display:inline-flex;align-items:center;gap:3px;background:rgba(239,68,68,.15);color:#ef4444;border-radius:20px;padding:2px 8px;font-size:.68rem;font-weight:700}
+.last-p{font-size:.72rem;color:var(--muted)}
+.act-row{display:flex;align-items:center;gap:7px;margin-bottom:11px}
+
+.bar-wrap{margin-bottom:11px}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bar-lbl{font-size:.7rem;color:var(--muted);width:88px;flex-shrink:0}
+.bar-bg{flex:1;height:4px;background:var(--bdr);border-radius:10px;overflow:hidden}
+.bar-fg{height:100%;border-radius:10px}
+.bar-val{font-size:.68rem;color:var(--muted);width:32px;text-align:right;flex-shrink:0}
+
+.shared-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:9px}
+.chip-sm{background:rgba(99,102,241,.15);color:#a5b4fc;border-radius:20px;padding:2px 7px;font-size:.68rem}
+
+.demo-tog{background:none;border:none;cursor:pointer;color:var(--muted);font-size:.73rem;display:flex;align-items:center;gap:4px;padding:0;margin-top:4px}
+.demo-tog:hover{color:var(--txt)}
+.demo-body{display:none;margin-top:8px;border-top:1px solid var(--bdr);padding-top:8px}
+.demo-body.open{display:block}
+.demo-row{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;margin-bottom:5px}
+.demo-row span:last-child{font-weight:600;color:var(--txt);text-align:right;max-width:56%}
+
+/* Legend */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.leg{display:flex;align-items:center;gap:5px;font-size:.77rem;color:var(--muted)}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+
+/* Spinner */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* IG placeholder */
+.ig-box{background:linear-gradient(135deg,rgba(225,48,108,.1),rgba(131,58,180,.1));border:1px solid rgba(225,48,108,.3);border-radius:12px;padding:28px;text-align:center}
+.ig-box h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.ig-box p{color:var(--muted);font-size:.84rem;line-height:1.6;max-width:460px;margin:0 auto 14px}
+
+.empty{text-align:center;color:var(--muted);padding:28px;font-size:.88rem}
+.err-item{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:7px 11px;font-size:.79rem;color:#fca5a5;margin-bottom:7px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Influ<span>Match</span></div>
+    <div class="tagline">Influencer Discovery &amp; Similarity Scoring · India-first</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="tab('yt',this)"><span class="yt-dot"></span> YouTube</button>
+    <button class="tab-btn" onclick="tab('ig',this)"><span class="ig-dot"></span> Instagram</button>
+  </div>
+
+  <!-- ══ YOUTUBE ══ -->
+  <div id="tab-yt" class="tab-pane active">
+
+    <!-- Step 1: API Key -->
+    <div class="card">
+      <div class="card-title"><span class="step">1</span> Setup — YouTube Data API Key</div>
+      <div class="row2">
+        <div>
+          <label>YouTube Data API v3 Key</label>
+          <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <div class="info" style="width:100%">
+            🔑 Get free key (2 mins): <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">Google Cloud Console</a>
+            → Enable YouTube Data API v3 → Credentials → Create API Key. Free quota: <strong>10,000 units/day</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Seed -->
+    <div class="card">
+      <div class="card-title"><span class="step">2</span> Seed Influencer — Your Reference</div>
+      <label>Handle, Channel URL, or Channel ID</label>
+      <input type="text" id="seedInput" placeholder="e.g. @V2Academy  or  youtube.com/@V2Academy  or  UCxxxxxx" />
+      <div class="err" id="seedErr"></div>
+      <p class="hint">InfluMatch fetches the last <strong>6 videos</strong> of your seed, extracts keywords, category, and engagement rate.</p>
+      <div class="btn-grp">
+        <button class="btn btn-pri" id="analyzeBtn" onclick="analyzeSeed()">🔍 Analyse Influencer</button>
+      </div>
+    </div>
+
+    <!-- Seed result -->
+    <div id="seedResult" style="display:none"></div>
+
+    <!-- Keyword selector -->
+    <div id="kwSection" style="display:none">
+      <div class="kw-card">
+        <div class="kw-head">
+          <div>
+            <div class="kw-title">🏷️ Select Keywords for Discovery</div>
+            <div class="kw-sub">Toggle ON/OFF to control what InfluMatch searches for. Fewer = more precise niche. More = broader sweep.</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-shrink:0">
+            <button class="btn-sm" onclick="kwAll(true)">All</button>
+            <button class="btn-sm" onclick="kwAll(false)">Clear</button>
+          </div>
+        </div>
+        <div class="kw-grid" id="kwGrid"></div>
+        <div class="kw-count"><b id="kwCount">0</b> keywords selected</div>
+      </div>
+    </div>
+
+    <!-- Step 3: Discovery -->
+    <div id="discoverySection" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="step">3</span> Discover Similar Influencers</div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <div>
+            <label>Min Subscribers</label>
+            <input type="number" id="fMin" placeholder="e.g. 10000" min="0" />
+          </div>
+          <div>
+            <label>Max Subscribers</label>
+            <input type="number" id="fMax" placeholder="e.g. 5000000" min="0" />
+          </div>
+          <div>
+            <label>Min Avg Views/Video</label>
+            <input type="number" id="fAvgViews" placeholder="e.g. 3000" min="0" />
+          </div>
+          <div>
+            <label>Active within (days)</label>
+            <select id="fDays">
+              <option value="3">3 days</option>
+              <option value="7" selected>7 days</option>
+              <option value="14">14 days</option>
+              <option value="30">30 days</option>
+              <option value="0">Any</option>
+            </select>
+          </div>
+          <div>
+            <label>Min Engagement %</label>
+            <input type="number" id="fER" placeholder="e.g. 0.5" step="0.1" min="0" />
+          </div>
+          <div>
+            <label>Max Results</label>
+            <select id="fMax2">
+              <option value="40">40</option>
+              <option value="60" selected>60</option>
+              <option value="80">80</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Auto discover -->
+        <p style="font-size:.84rem;color:var(--muted);margin-bottom:10px">
+          <strong>Auto-Discover</strong> — Phase 1: 30 deep queries × 20 results = up to 300 candidates. Phase 2: second-degree expansion from top matches — finds channels beyond the first sweep. Takes 2–4 minutes for best results.
+        </p>
+        <div class="err" id="discErr"></div>
+        <button class="btn btn-pri" id="discBtn" onclick="discoverSimilar()">🚀 Auto-Discover Similar Influencers</button>
+
+        <div class="prog-wrap" id="progWrap">
+          <div class="prog-outer"><div class="prog-inner" id="progBar" style="width:0%"></div></div>
+          <div class="prog-lbl" id="progLbl"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Manual -->
+        <p style="font-size:.84rem;color:var(--muted);margin-bottom:8px"><strong>Manual Comparison</strong> — Score specific influencers against your seed.</p>
+        <label>Handles (one per line)</label>
+        <textarea id="manInput" placeholder="@handle1&#10;@handle2"></textarea>
+        <div class="err" id="manErr"></div>
+        <div class="btn-grp">
+          <button class="btn btn-sec" id="manBtn" onclick="compareManual()">📊 Compare These Influencers</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsSection" style="display:none">
+      <div class="card">
+        <div class="card-title">🏆 Similarity Results</div>
+        <div class="legend">
+          <div class="leg"><span class="leg-dot" style="background:var(--green)"></span>70–100 High Match</div>
+          <div class="leg"><span class="leg-dot" style="background:var(--acc)"></span>50–69 Moderate</div>
+          <div class="leg"><span class="leg-dot" style="background:var(--orange)"></span>30–49 Low</div>
+          <div class="leg"><span class="leg-dot" style="background:var(--red)"></span>0–29 Poor</div>
+        </div>
+        <div class="info" style="font-size:.76rem;margin-bottom:14px">
+          <strong>Score (100 pts):</strong> Content DNA 30 · Reach Quality 25 · Engagement Depth 20 · Niche Fit 15 · Scale 10 &nbsp;|&nbsp;
+          🔭 2-phase deep scan · Low-view channels filtered · Dead channels excluded · Demographics inferred from content
+        </div>
+        <div id="resultsBody"></div>
+      </div>
+    </div>
+
+  </div><!-- /yt -->
+
+  <!-- ══ INSTAGRAM ══ -->
+  <div id="tab-ig" class="tab-pane">
+    <div class="card">
+      <div class="card-title"><span class="ig-dot"></span> Instagram Discovery</div>
+      <div class="ig-box">
+        <div style="font-size:2.5rem;margin-bottom:10px">📸</div>
+        <h3>Instagram requires API credentials</h3>
+        <p>Meta's Graph API requires a Business/Creator account + app approval. There is no free public way to fetch IG follower counts or engagement for third-party accounts.</p>
+        <div class="warn" style="text-align:left;max-width:460px;margin:0 auto 14px">
+          <strong>To enable Instagram:</strong><br/>
+          Get a RapidAPI key with an Instagram Scraper subscription (e.g. "Instagram Scraper" by Axesso — 500 free calls/month at rapidapi.com) and paste it below.
+        </div>
+        <div style="max-width:400px;margin:0 auto;text-align:left">
+          <label>RapidAPI Key</label>
+          <input type="password" id="rapidKey" placeholder="Your RapidAPI key…" style="margin-bottom:10px" />
+          <button class="btn btn-sec" style="background:#e1306c;color:#fff;border:none" onclick="alert('Instagram coming soon — paste your RapidAPI key above first.')">📸 Connect Instagram</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+'use strict';
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// YouTube API class
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+class YT {
+  constructor(key){ this.key = key; this.base = 'https://www.googleapis.com/youtube/v3'; }
+
+  async get(ep, p){
+    const u = new URL(this.base + '/' + ep);
+    u.searchParams.set('key', this.key);
+    for(const [k,v] of Object.entries(p)) u.searchParams.set(k,v);
+    const direct = u.toString();
+    const proxy  = 'https://corsproxy.io/?' + encodeURIComponent(direct);
+    let res;
+    try {
+      res = await fetch(direct, {signal: AbortSignal.timeout(8000)});
+    } catch(e) {
+      res = await fetch(proxy, {signal: AbortSignal.timeout(12000)});
+    }
+    if(!res.ok){
+      let m = 'API error ' + res.status;
+      try{ const j=await res.json(); m=j.error?.message||m; }catch(e){}
+      throw new Error(m);
+    }
+    return res.json();
+  }
+
+  // Resolve channel handle/URL/ID → channel object with snippet+statistics+contentDetails
+  async resolveChannel(raw){
+    let h = raw.trim()
+      .replace(/^https?:\/\/(www\.)?youtube\.com\//,'')
+      .replace(/^@/,'')
+      .replace(/^(c\/|user\/|channel\/)/,'')
+      .split('?')[0].split('/')[0];
+
+    const PARTS = 'snippet,statistics,contentDetails';
+
+    if(/^UC[a-zA-Z0-9_\-]{20,}$/.test(h)){
+      const d = await this.get('channels',{part:PARTS,id:h});
+      if(d.items?.length) return d.items[0];
+    }
+    for(const hh of ['@'+h, h]){
+      try{
+        const d = await this.get('channels',{part:PARTS,forHandle:hh});
+        if(d.items?.length) return d.items[0];
+      }catch(e){}
+    }
+    try{
+      const d = await this.get('channels',{part:PARTS,forUsername:h});
+      if(d.items?.length) return d.items[0];
+    }catch(e){}
+    // search fallback
+    const s = await this.get('search',{part:'snippet',q:h,type:'channel',maxResults:1});
+    if(s.items?.length){
+      const d = await this.get('channels',{part:PARTS,id:s.items[0].snippet.channelId});
+      if(d.items?.length) return d.items[0];
+    }
+    throw new Error('"' + raw + '" not found. Try pasting the full channel URL.');
+  }
+
+  // Batch fetch up to 150 channels — 50 per API call (very efficient)
+  async batchChannels(ids){
+    const out = [];
+    const PARTS = 'snippet,statistics,contentDetails';
+    for(let i=0;i<ids.length;i+=50){
+      const chunk = ids.slice(i,i+50);
+      try{
+        const d = await this.get('channels',{part:PARTS,id:chunk.join(','),maxResults:50});
+        out.push(...(d.items||[]));
+      }catch(e){}
+    }
+    return out;
+  }
+
+  // Get recent videos via Uploads Playlist — 2 units vs 100 for search.list
+  async videosByPlaylist(uploadsId, n=15){
+    if(!uploadsId) return [];
+    try{
+      const pl = await this.get('playlistItems',{part:'snippet',playlistId:uploadsId,maxResults:Math.min(n,50)});
+      if(!pl.items?.length) return [];
+      const ids = pl.items.map(i=>i.snippet?.resourceId?.videoId).filter(Boolean).join(',');
+      if(!ids) return [];
+      const v = await this.get('videos',{part:'snippet,statistics',id:ids});
+      return v.items||[];
+    }catch(e){ return []; }
+  }
+
+  // Fallback: videos via search (100 units — used for seed only)
+  async videosBySearch(channelId, n=6){
+    const s = await this.get('search',{part:'snippet',channelId,maxResults:n,order:'date',type:'video'});
+    if(!s.items?.length) return [];
+    const ids = s.items.map(i=>i.id.videoId).filter(Boolean).join(',');
+    if(!ids) return [];
+    const v = await this.get('videos',{part:'snippet,statistics',id:ids});
+    return v.items||[];
+  }
+
+  async searchChannels(q, n=10, lang=''){
+    try{
+      const params = {part:'snippet',q,type:'channel',maxResults:n,regionCode:'IN'};
+      if(lang) params.relevanceLanguage = lang;
+      const d = await this.get('search', params);
+      return d.items||[];
+    }catch(e){ return []; }
+  }
+
+  async videoCategories(){
+    try{
+      const d = await this.get('videoCategories',{part:'snippet',regionCode:'IN'});
+      return Object.fromEntries(d.items.map(i=>[i.id,i.snippet.title]));
+    }catch(e){ return {}; }
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Content analysis
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const STOP = new Set([
+  'the','a','an','is','are','was','were','be','been','have','has','had','do','does','did',
+  'will','would','could','should','may','might','can','this','that','these','those',
+  'i','you','he','she','it','we','they','and','or','but','in','on','at','to','for','of',
+  'with','by','from','as','into','how','what','when','where','why','who','which','about',
+  'video','channel','new','my','our','your','his','her','its','their','get','got','make',
+  'made','just','like','more','most','some','any','all','each','every','very','much',
+  'many','one','two','than','then','so','if','up','out','now','here','there','no','not',
+  'only','also','after','before','us','him','me','them','ft','official','watch','full',
+  'best','first','last','time','year','day','see','go','going','come','want','never',
+  'subscribe','share','comment','episode','part','season','shorts','clip','highlight'
+]);
+
+function keywords(texts){
+  const f={};
+  for(const t of texts){
+    (t||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/)
+      .filter(w=>w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w))
+      .forEach(w=>{ f[w]=(f[w]||0)+1; });
+  }
+  return f;
+}
+
+function modeOf(arr){
+  const f={};
+  for(const x of arr) f[x]=(f[x]||0)+1;
+  return Object.entries(f).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+}
+
+function buildProfile(ch, vids, cats){
+  const st = ch.statistics||{}, sn = ch.snippet||{};
+  const subs   = parseInt(st.subscriberCount||0);
+  const views  = parseInt(st.viewCount||0);
+  const vCount = parseInt(st.videoCount||0);
+
+  const texts = vids.flatMap(v=>[
+    v.snippet?.title||'',
+    (v.snippet?.description||'').slice(0,500),
+    ...(v.snippet?.tags||[])
+  ]);
+  const freq = keywords(texts);
+  const topKw = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,35).map(([k])=>k);
+
+  const catIds = vids.map(v=>v.snippet?.categoryId).filter(Boolean);
+  const catId  = modeOf(catIds);
+  const cat    = cats[catId]||'Unknown';
+
+  let erSum=0, erN=0, viewSum=0, likeRateSum=0, commentRateSum=0;
+  for(const v of vids){
+    const vv=parseInt(v.statistics?.viewCount||0);
+    const lk=parseInt(v.statistics?.likeCount||0);
+    const cm=parseInt(v.statistics?.commentCount||0);
+    viewSum+=vv;
+    if(vv>0){
+      erSum+=(lk+cm)/vv*100;
+      likeRateSum+=lk/vv;
+      commentRateSum+=cm/vv;
+      erN++;
+    }
+  }
+  const avgER          = erN>0 ? erSum/erN : 0;
+  const avgViews       = vids.length>0 ? Math.round(viewSum/vids.length) : 0;
+  const avgLikeRate    = erN>0 ? likeRateSum/erN : 0;
+  const avgCommentRate = erN>0 ? commentRateSum/erN : 0;
+
+  // Pre-compute language so scoring can use it
+  const _ltxt = [sn.title||'', (sn.description||'').slice(0,300), ...topKw].join(' ').toLowerCase();
+  const language = Object.entries(REG).reduce((found,[l,terms])=>{
+    return (!found && terms.some(t=>_ltxt.includes(t))) ? l : found;
+  }, '') || 'english';
+
+  const dates = vids.map(v=>new Date(v.snippet?.publishedAt)).filter(d=>!isNaN(d)).sort((a,b)=>b-a);
+  const lastDate = dates[0]||null;
+  const daysSince = lastDate ? (Date.now()-lastDate.getTime())/(86400000) : 9999;
+
+  return {
+    id: ch.id,
+    handle: sn.customUrl||'',
+    name: sn.title||'',
+    desc: (sn.description||'').slice(0,300),
+    thumb: sn.thumbnails?.medium?.url||sn.thumbnails?.default?.url||'',
+    country: sn.country||'',
+    uploadsId: ch.contentDetails?.relatedPlaylists?.uploads||'',
+    subs, views, vCount, topKw, freq, cat, catId,
+    avgER, avgViews, avgLikeRate, avgCommentRate, language,
+    daysSince, lastDate, vids
+  };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Scoring (100 pts)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function jaccard(A,B){
+  if(!A.size||!B.size) return 0;
+  const inter=[...A].filter(x=>B.has(x)).length;
+  return inter/(A.size+B.size-inter);
+}
+
+function score(seed, cand){
+  const sk=new Set(seed.topKw), ck=new Set(cand.topKw);
+  const shared=[...sk].filter(k=>ck.has(k));
+
+  // ── 1. CONTENT DNA: 30pts ──
+  // Jaccard similarity × 55 + shared keyword depth bonus (capped)
+  const jSim = shared.length / Math.max(sk.size + ck.size - shared.length, 1);
+  const contentDNA = Math.min(30, Math.round(jSim * 55 + Math.min(8, shared.length * 1.1)));
+
+  // ── 2. REACH QUALITY: 25pts ──
+  // Views-per-subscriber ratio proximity — normalises reach vs audience size
+  // A channel with 10K subs but 50K avg views beats one with 1M subs and 200 views
+  const seedVPS = seed.avgViews / Math.max(seed.subs, 1);
+  const candVPS = cand.avgViews / Math.max(cand.subs, 1);
+  const vpsRatio = Math.min(seedVPS, candVPS) / Math.max(seedVPS, candVPS, 0.00001);
+  const reachQuality = Math.round(vpsRatio * 25);
+
+  // ── 3. ENGAGEMENT DEPTH: 20pts ──
+  // Like rate proximity (12pts) + Comment rate proximity (8pts)
+  // Splits engagement into quality signals: likes = approval, comments = discussion
+  const lrRatio = Math.min(seed.avgLikeRate||0, cand.avgLikeRate||0) /
+                  Math.max(seed.avgLikeRate||0, cand.avgLikeRate||0, 0.00001);
+  const crRatio = Math.min(seed.avgCommentRate||0, cand.avgCommentRate||0) /
+                  Math.max(seed.avgCommentRate||0, cand.avgCommentRate||0, 0.00001);
+  const engagementDepth = Math.round(lrRatio * 12 + crRatio * 8);
+
+  // ── 4. NICHE FIT: 15pts ──
+  // Category match (8pts max) + same language bonus (4pts) + India affinity (3pts)
+  const catScore = (seed.catId && seed.catId===cand.catId) ? 8
+                 : seed.cat===cand.cat ? 5 : 0;
+  const langBonus = (seed.language && seed.language===cand.language && seed.language!=='english') ? 4
+                  : (seed.language==='english' && cand.language==='english') ? 2 : 0;
+  const indiaBonus = (cand.country==='IN' || isIndiaChannel(cand)) ? 3 : 0;
+  const nicheFit = Math.min(15, catScore + langBonus + indiaBonus);
+
+  // ── 5. SCALE PROXIMITY: 10pts ──
+  // Subscriber ratio — generous at top, strict at extremes
+  const lo=Math.min(seed.subs,cand.subs)||1, hi=Math.max(seed.subs,cand.subs)||1;
+  const ratio=lo/hi;
+  const scaleProximity = ratio>0.7?10 : ratio>0.4?8 : ratio>0.2?5 : ratio>0.1?2 : ratio>0.05?1 : 0;
+
+  const total = Math.min(100, contentDNA+reachQuality+engagementDepth+nicheFit+scaleProximity);
+  return { total, contentDNA, reachQuality, engagementDepth, nicheFit, scaleProximity, shared };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Estimated demographics (India-first)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const REG = {
+  tamil:   ['tamil','tamilnadu','chennai','coimbatore','kollywood'],
+  telugu:  ['telugu','andhra','hyderabad','tollywood'],
+  kannada: ['kannada','karnataka','bengaluru','bangalore'],
+  malayalam:['malayalam','kerala','kochi'],
+  marathi: ['marathi','maharashtra','mumbai','pune'],
+  bengali: ['bengali','bangla','kolkata'],
+  gujarati:['gujarati','gujarat','ahmedabad','surat'],
+  punjabi: ['punjabi','punjab','chandigarh'],
+  bhojpuri:['bhojpuri','bihar','patna'],
+  hindi:   ['hindi','desi','bollywood','delhi']
+};
+
+function detectLang(p){
+  if(p.language) return p.language;
+  const txt=[p.name,p.desc,...(p.topKw||[])].join(' ').toLowerCase();
+  for(const [l,terms] of Object.entries(REG)){
+    if(terms.some(t=>txt.includes(t))) return l;
+  }
+  return 'english';
+}
+
+// India-affinity signals — covers regional creators who speak English (e.g. Varun Mayya, Ankur Warikoo)
+const INDIA_SIGNALS = [
+  'india','indian','bharat','desi','iit','iim','iiser','nit','bits',
+  'jee','neet','upsc','ias','ips','cbse','icse','12th','10th',
+  'rupee','lakh','crore','startup','flipkart','zomato','ola','paytm',
+  'mumbai','delhi','bangalore','bengaluru','chennai','kolkata','hyderabad',
+  'pune','ahmedabad','surat','jaipur','lucknow','noida','gurgaon',
+  'btech','mtech','placement','campus','infosys','wipro','tcs','reliance',
+  'tier1','tier2','tier3','fresher','apna','linkedin india'
+];
+
+function isIndiaChannel(p){
+  // Explicitly set to India by YouTube
+  if(p.country==='IN') return true;
+  // Regional Indian language detected in content
+  if(p.language && p.language!=='english') return true;
+  // English-speaking but India-focused (Varun Mayya, Ankur Warikoo etc.)
+  const txt = (p.name+' '+p.desc+' '+(p.topKw||[]).join(' ')).toLowerCase();
+  return INDIA_SIGNALS.some(s=>txt.includes(s));
+}
+
+// Countries that are clearly non-India and non-adjacent — to hard-filter
+const NON_INDIA_COUNTRIES = new Set([
+  'US','GB','CA','AU','NZ','DE','FR','NL','SE','NO','DK','FI','CH',
+  'IT','ES','PT','PL','CZ','AT','BE','IE','SG','KR','JP','CN','BR',
+  'MX','AR','ZA','EG','NG','GH','KE','TZ'
+]);
+
+function demographics(p){
+  const kw=new Set(p.topKw), cat=(p.cat||'').toLowerCase();
+  const lang=detectLang(p);
+  const india=p.country==='IN'||lang!=='english';
+
+  // Age
+  let age='18–35';
+  if([...kw].some(k=>['jee','neet','iit','cbse','board','class','exam','entrance'].includes(k))) age='15–22';
+  else if([...kw].some(k=>['upsc','ias','ssc'].includes(k))) age='20–28';
+  else if(cat.includes('gaming')||[...kw].some(k=>['gaming','pubg','bgmi','freefire','minecraft'].includes(k))) age='13–24';
+  else if([...kw].some(k=>['finance','invest','stock','trading','crypto','mutual'].includes(k))) age='24–45';
+  else if([...kw].some(k=>['comedy','roast','meme','funny','prank'].includes(k))) age='14–28';
+  else if([...kw].some(k=>['fitness','gym','workout','bodybuilding'].includes(k))) age='18–35';
+  else if([...kw].some(k=>['beauty','makeup','skincare','fashion','saree'].includes(k))) age='16–30';
+  else if(cat.includes('education')||[...kw].some(k=>['tutorial','learn','course'].includes(k))) age='16–30';
+
+  // Gender
+  let gender='55% Male · 45% Female';
+  if([...kw].some(k=>['jee','iit','engineering','coding','programming'].includes(k))) gender='68% Male · 32% Female';
+  else if(cat.includes('gaming')||[...kw].some(k=>['bgmi','freefire','pubg','gaming'].includes(k))) gender='78% Male · 22% Female';
+  else if([...kw].some(k=>['beauty','makeup','skincare','saree','fashion'].includes(k))) gender='18% Male · 82% Female';
+  else if([...kw].some(k=>['fitness','gym','bodybuilding'].includes(k))) gender='64% Male · 36% Female';
+  else if([...kw].some(k=>['cooking','recipe','kitchen','food'].includes(k))) gender='38% Male · 62% Female';
+  else if([...kw].some(k=>['finance','stock','trading','invest'].includes(k))) gender='72% Male · 28% Female';
+  else if([...kw].some(k=>['cricket','ipl'].includes(k))) gender='80% Male · 20% Female';
+
+  // Region
+  let region='';
+  if(india){
+    const map={tamil:'Tamil Nadu · Tier 1–2 (Chennai, Coimbatore)',
+               telugu:'Andhra + Telangana · Tier 1–2 (Hyderabad)',
+               kannada:'Karnataka · Tier 1–2 (Bengaluru, Mysuru)',
+               malayalam:'Kerala · Tier 1–2 (Kochi, Trivandrum)',
+               marathi:'Maharashtra · Tier 1–2 (Mumbai, Pune)',
+               bengali:'West Bengal · Tier 1–2 (Kolkata)',
+               gujarati:'Gujarat · Tier 1–2 (Ahmedabad, Surat)',
+               punjabi:'Punjab + Haryana · Tier 1–2',
+               bhojpuri:'UP + Bihar · Tier 2–3',
+               hindi:'Pan-India · Tier 1–2 (Metro-heavy)'};
+    region = map[lang]||([...kw].some(k=>['jee','neet','iit','upsc'].includes(k))
+      ? 'Pan-India · Tier 1–2 (Metro + coaching hubs)'
+      : 'Pan-India · Tier 1–2');
+  } else {
+    const cm={US:'North America (Urban)',GB:'UK (Urban)',PK:'Pakistan · Urban',AU:'Australia (Urban)',CA:'Canada (Urban)'};
+    region=cm[p.country]||(p.country?p.country+' (Urban)':'Global / English-speaking');
+  }
+
+  return { age, gender, region };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// App state
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let yt=null, seed=null, cats={}, discovered=[];
+const kwState = { list:[], on:new Set() };
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Keyword selector
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderKwSelector(kws){
+  kwState.list = kws.slice(0,30);
+  kwState.on   = new Set(kwState.list.map((_,i)=>i));
+  const grid = document.getElementById('kwGrid');
+  grid.innerHTML = kwState.list.map((kw,i)=>
+    `<span class="kw-tog on" id="kw${i}" onclick="kwToggle(${i})">${esc(kw)}</span>`
+  ).join('');
+  document.getElementById('kwCount').textContent = kwState.on.size;
+  document.getElementById('kwSection').style.display = 'block';
+}
+
+function kwToggle(i){
+  const el = document.getElementById('kw'+i);
+  if(!el) return;
+  if(kwState.on.has(i)){ kwState.on.delete(i); el.classList.remove('on'); }
+  else                  { kwState.on.add(i);    el.classList.add('on'); }
+  document.getElementById('kwCount').textContent = kwState.on.size;
+}
+
+function kwAll(on){
+  kwState.list.forEach((_,i)=>{
+    const el=document.getElementById('kw'+i);
+    if(!el) return;
+    if(on){ kwState.on.add(i); el.classList.add('on'); }
+    else  { kwState.on.delete(i); el.classList.remove('on'); }
+  });
+  document.getElementById('kwCount').textContent = kwState.on.size;
+}
+
+function getSelectedKw(){
+  const kws=[...kwState.on].map(i=>kwState.list[i]).filter(Boolean);
+  return kws.length>0 ? kws : kwState.list;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Progress helpers
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function prog(pct, lbl){
+  const w=document.getElementById('progWrap');
+  const b=document.getElementById('progBar');
+  const l=document.getElementById('progLbl');
+  if(w) w.style.display='block';
+  if(b) b.style.width=pct+'%';
+  if(l) l.textContent=lbl;
+}
+function progHide(){ const w=document.getElementById('progWrap'); if(w) w.style.display='none'; }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UI helpers
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function fmt(n){
+  if(n>=1e9) return (n/1e9).toFixed(1)+'B';
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+  return String(n);
+}
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function scColor(s){ return s>=70?'#10b981':s>=50?'#f59e0b':s>=30?'#f97316':'#ef4444'; }
+function scLabel(s){ return s>=70?'High Match':s>=50?'Moderate':s>=30?'Low Match':'Poor'; }
+function showErr(id,msg){ const e=document.getElementById(id); if(e){e.textContent=msg;e.style.display='block';} }
+function hideErr(id){ const e=document.getElementById(id); if(e){e.textContent='';e.style.display='none';} }
+function setBtn(id,on,txt){
+  const b=document.getElementById(id);
+  if(!b) return;
+  b.disabled=on;
+  b.innerHTML=on?`<span class="spin"></span> ${txt}`:txt;
+}
+function tab(name,el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+function toggleDemo(id){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('open');
+}
+function ytUrl(p){
+  if(p.handle) return 'https://www.youtube.com/@'+p.handle.replace(/^@/,'');
+  if(p.id)     return 'https://www.youtube.com/channel/'+p.id;
+  return '#';
+}
+function daysLabel(d){
+  if(d<1)  return 'Today';
+  if(d<2)  return 'Yesterday';
+  return Math.round(d)+' days ago';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Analyse seed
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function analyzeSeed(){
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const input  = document.getElementById('seedInput').value.trim();
+  if(!apiKey){ showErr('seedErr','Please enter your YouTube API key first.'); return; }
+  if(!input) { showErr('seedErr','Please enter a channel handle or URL.'); return; }
+  hideErr('seedErr');
+  setBtn('analyzeBtn',true,'Analysing…');
+
+  try{
+    yt   = new YT(apiKey);
+    cats = await yt.videoCategories();
+    const ch   = await yt.resolveChannel(input);
+    const vids = ch.contentDetails?.relatedPlaylists?.uploads
+      ? await yt.videosByPlaylist(ch.contentDetails.relatedPlaylists.uploads, 6)
+      : await yt.videosBySearch(ch.id, 6);
+    seed = buildProfile(ch, vids, cats);
+
+    // Render seed card
+    document.getElementById('seedResult').innerHTML = seedCard(seed);
+    document.getElementById('seedResult').style.display = 'block';
+
+    // Keyword selector
+    renderKwSelector(seed.topKw);
+
+    // Auto-set filters from seed
+    document.getElementById('fMin').value = Math.max(500, Math.round(seed.subs/20));
+    document.getElementById('fMax').value = Math.round(seed.subs*20);
+    document.getElementById('fAvgViews').value = Math.max(100, Math.round(seed.avgViews*0.1));
+
+    document.getElementById('discoverySection').style.display = 'block';
+  }catch(e){
+    showErr('seedErr', e.message);
+  }
+  setBtn('analyzeBtn',false,'🔍 Analyse Influencer');
+}
+
+function seedCard(p){
+  return `<div class="card">
+    <div class="card-title">📊 Seed Influencer Profile</div>
+    <div class="pf">
+      <div class="pf-head">
+        <img src="${esc(p.thumb)}" onerror="this.style.display='none'" />
+        <div>
+          <div class="pf-name">${esc(p.name)}</div>
+          <div class="pf-handle">${p.handle?'@'+esc(p.handle):''} ${p.country?'· 🌍 '+p.country:''}</div>
+          <span class="cat-badge">${esc(p.cat)}</span>
+        </div>
+      </div>
+      <div class="stats4">
+        <div class="stat"><span class="stat-v">${fmt(p.subs)}</span><span class="stat-l">Subscribers</span></div>
+        <div class="stat"><span class="stat-v">${fmt(p.avgViews)}</span><span class="stat-l">Avg Views/Video</span></div>
+        <div class="stat"><span class="stat-v">${p.avgER.toFixed(2)}%</span><span class="stat-l">Avg. Engagement</span></div>
+        <div class="stat"><span class="stat-v">${daysLabel(p.daysSince)}</span><span class="stat-l">Last Posted</span></div>
+      </div>
+      <div>
+        <div class="sec-lbl">Top Keywords (from last 6 videos)</div>
+        <div class="chips">${p.topKw.slice(0,18).map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Filter helpers
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function getFilters(){
+  return {
+    minSubs:     parseInt(document.getElementById('fMin').value)||0,
+    maxSubs:     parseInt(document.getElementById('fMax').value)||Infinity,
+    minAvgViews: parseInt(document.getElementById('fAvgViews').value)||0,
+    days:        parseInt(document.getElementById('fDays').value)||0,
+    minER:       parseFloat(document.getElementById('fER').value)||0,
+    maxRes:      parseInt(document.getElementById('fMax2').value)||60
+  };
+}
+function passes(p, f){
+  if(p.subs < f.minSubs) return false;
+  if(f.maxSubs!==Infinity && p.subs > f.maxSubs) return false;
+  if(f.minAvgViews>0 && p.avgViews < f.minAvgViews) return false;
+  if(f.days>0 && p.daysSince > f.days) return false;
+  if(p.avgER < f.minER) return false;
+  // Hard filter: must be India-affined channel
+  // Exception: if country is non-India but no country set at all, check content signals
+  if(p.country && NON_INDIA_COUNTRIES.has(p.country) && !isIndiaChannel(p)) return false;
+  return true;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Auto-Discover (batch-optimised)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function discoverSimilar(){
+  if(!seed){ showErr('discErr','Analyse a seed influencer first (Step 2).'); return; }
+  const f = getFilters();
+  const kw = getSelectedKw();
+  if(!kw.length){ showErr('discErr','Select at least one keyword above.'); return; }
+  hideErr('discErr');
+  setBtn('discBtn',true,'Searching…');
+  prog(3,'Building search queries…');
+  document.getElementById('resultsSection').style.display='none';
+
+  try{
+    const cat = seed.cat||'';
+    const seedLang = seed.language || detectLang(seed);
+    const langTerm = seedLang==='english'?'english':seedLang==='hindi'?'hindi':seedLang;
+    const mainKw  = kw.slice(0,1).join(' ');
+    const mainKw2 = kw.slice(0,2).join(' ');
+    const mainKw3 = kw.slice(0,3).join(' ');
+
+    // ═══════════════════════════════════════════════════════════
+    // 30-QUERY DEEP DISCOVERY ENGINE — 4 tiers, pan-India
+    // ═══════════════════════════════════════════════════════════
+
+    // TIER 1 — NICHE PURE (10 queries): content quality first
+    const t1 = [
+      mainKw3 + ' channel',
+      mainKw2 + ' ' + langTerm + ' youtube',
+      mainKw2 + ' ' + cat + ' creator',
+      kw.slice(3,6).join(' ') + ' youtuber india',
+      'best ' + mainKw2 + ' youtube channel',
+      mainKw + ' ' + kw.slice(2,4).join(' ') + ' tutorial',
+      mainKw2 + ' preparation channel india',
+      cat + ' ' + mainKw2 + ' channel',
+      kw.slice(6,9).join(' ') + ' india creator',
+      mainKw2 + ' top youtuber 2024',
+    ];
+
+    // TIER 2 — LANGUAGE VARIANTS (8 queries): same niche, India-anchored languages
+    // Note: "english india" instead of "english" to avoid non-India channels
+    const t2 = [
+      mainKw + ' hindi india channel',
+      mainKw + ' english india youtube creator',
+      mainKw + ' tamil youtube channel',
+      mainKw + ' telugu youtube',
+      mainKw + ' marathi india channel',
+      mainKw + ' bengali youtube india',
+      mainKw + ' gujarati india channel',
+      mainKw + ' kannada youtube',
+    ];
+
+    // TIER 3 — FULL VERNACULAR (8 queries): remaining regional + desi variants
+    const t3 = [
+      mainKw + ' punjabi india channel',
+      mainKw + ' bhojpuri youtube',
+      mainKw + ' malayalam channel',
+      mainKw + ' odia india youtube',
+      mainKw2 + ' desi creator india',
+      mainKw2 + ' indian creator youtube',
+      mainKw2 + ' india youtube channel',
+      mainKw + ' south india youtube channel',
+    ];
+
+    // TIER 4 — CATEGORY + INDIA SIGNAL (4 queries)
+    const t4 = [
+      cat + ' india top channel',
+      cat + ' indian youtuber ' + mainKw,
+      kw.slice(9,12).join(' ') + ' india ' + cat + ' youtube',
+      kw.slice(12,15).join(' ') + ' indian youtuber',
+    ];
+
+    // Build final query list — each tagged with relevance language
+    // Tier 1 uses seed language, Tier 2+ uses 'hi' as default for India reach
+    const seedRelLang = seedLang==='english'?'en':'hi';
+    const queryDefs = [
+      ...t1.map(q=>({q,lang:seedRelLang})),
+      ...t2.map(q=>({q,lang:'hi'})),
+      ...t3.map(q=>({q,lang:'hi'})),
+      ...t4.map(q=>({q,lang:seedRelLang})),
+    ].map(d=>({...d, q:d.q.replace(/\s+/g,' ').trim()}))
+     .filter(d=>d.q.length>4);
+
+    // ── PHASE 1: Collect channel IDs (20 per query) ──
+    prog(3, 'Phase 1 of 2 — Deep searching across 30 India-filtered queries…');
+    const seen = new Set([seed.id]);
+    const cids = [];
+    for(let i=0;i<queryDefs.length;i++){
+      const {q,lang} = queryDefs[i];
+      const res = await yt.searchChannels(q, 20, lang);
+      for(const r of res){
+        const cid = r.snippet?.channelId;
+        if(cid && !seen.has(cid)){ seen.add(cid); cids.push(cid); }
+      }
+      prog(3 + Math.round((i+1)/queryDefs.length*35),
+        `Deep scan: query ${i+1}/${queryDefs.length} · ${cids.length} unique India candidates`);
+    }
+
+    prog(40, `Batch-fetching ${cids.length} channel profiles…`);
+
+    // ── Batch fetch up to 300 channels — 50 per API call ──
+    const allChs = await yt.batchChannels(cids.slice(0,300));
+
+    // ── Subscriber pre-filter (free, no API calls) ──
+    const subPass = allChs.filter(ch=>{
+      const s = parseInt(ch.statistics?.subscriberCount||0);
+      return s>=f.minSubs && (f.maxSubs===Infinity||s<=f.maxSubs);
+    });
+    prog(48, `${subPass.length} in range — Phase 1 video analysis…`);
+
+    // ── Phase 1 video analysis: playlist fetch + full scoring ──
+    discovered = [];
+    const alreadyFetched = new Set();
+    for(let i=0;i<subPass.length;i++){
+      if(discovered.length >= f.maxRes) break;
+      const ch = subPass[i];
+      alreadyFetched.add(ch.id);
+      try{
+        const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads;
+        const vids = uploadsId
+          ? await yt.videosByPlaylist(uploadsId, 15)
+          : await yt.videosBySearch(ch.id, 15);
+        const p2 = buildProfile(ch, vids, cats);
+        if(!passes(p2, f)){
+          prog(48+Math.round((i+1)/subPass.length*37),
+            `Phase 1: ${i+1}/${subPass.length} checked · ${discovered.length} matched`);
+          continue;
+        }
+        const sc = score(seed, p2);
+        discovered.push({ ...p2, sc });
+      }catch(e){}
+      prog(48+Math.round((i+1)/subPass.length*37),
+        `Phase 1: ${i+1}/${subPass.length} analysed · ${discovered.length} matched`);
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // PHASE 2 — SECOND-DEGREE DISCOVERY (finds people beyond list)
+    // Extract adjacent keywords from top matches → new search wave
+    // ════════════════════════════════════════════════════════════
+    prog(87, 'Phase 2 — Deep expansion: finding channels beyond the first sweep…');
+    if(discovered.length >= 3){
+      const top = discovered.slice(0, Math.min(8, discovered.length));
+      const seedKwSet = new Set(seed.topKw);
+
+      // Find keywords common in top matches but NOT in seed → adjacent niche
+      const adjFreq = {};
+      for(const p of top){
+        for(const w of p.topKw){
+          if(!seedKwSet.has(w) && w.length > 3){ adjFreq[w]=(adjFreq[w]||0)+1; }
+        }
+      }
+      const adjKws = Object.entries(adjFreq)
+        .filter(([,c])=>c>=2)  // must appear in at least 2 top matches
+        .sort((a,b)=>b[1]-a[1])
+        .slice(0,6).map(([k])=>k);
+
+      if(adjKws.length >= 2){
+        const extraQueries = [
+          { q: adjKws.slice(0,2).join(' ') + ' india youtube channel', lang:'hi' },
+          { q: adjKws.slice(0,1).join(' ') + ' ' + mainKw + ' india creator', lang: seedRelLang },
+          { q: adjKws.slice(2,4).join(' ') + ' indian youtuber', lang:'hi' },
+          { q: cat + ' ' + adjKws.slice(0,1).join(' ') + ' india channel', lang: seedRelLang },
+          { q: adjKws.slice(0,2).join(' ') + ' ' + langTerm + ' india youtube', lang:'hi' },
+          { q: adjKws.slice(0,1).join(' ') + ' hindi india channel', lang:'hi' },
+          { q: adjKws.slice(0,1).join(' ') + ' tamil india channel', lang:'ta' },
+          { q: adjKws.slice(0,1).join(' ') + ' telugu india youtube', lang:'te' },
+        ].filter(d=>d.q.replace(/\s+/g,' ').trim().length>4);
+
+        const seen2 = new Set([...seen, ...discovered.map(d=>d.id)]);
+        const newCids = [];
+        for(let i=0;i<extraQueries.length;i++){
+          const {q,lang} = extraQueries[i];
+          const res = await yt.searchChannels(q, 15, lang);
+          for(const r of res){
+            const cid = r.snippet?.channelId;
+            if(cid && !seen2.has(cid)){ seen2.add(cid); newCids.push(cid); }
+          }
+          prog(87+Math.round((i+1)/extraQueries.length*6),
+            `Phase 2: deep query ${i+1}/${extraQueries.length} · ${newCids.length} new candidates`);
+        }
+
+        if(newCids.length > 0){
+          prog(94, `Phase 2: fetching ${newCids.length} new channel profiles…`);
+          const newChs = await yt.batchChannels(newCids.slice(0,80));
+          const newSubPass = newChs.filter(ch=>{
+            if(alreadyFetched.has(ch.id)) return false;
+            const s=parseInt(ch.statistics?.subscriberCount||0);
+            return s>=f.minSubs && (f.maxSubs===Infinity||s<=f.maxSubs);
+          });
+
+          for(const ch of newSubPass){
+            if(discovered.length >= f.maxRes) break;
+            try{
+              const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads;
+              const vids = uploadsId
+                ? await yt.videosByPlaylist(uploadsId, 15)
+                : await yt.videosBySearch(ch.id, 15);
+              const p2 = buildProfile(ch, vids, cats);
+              if(!passes(p2, f)) continue;
+              const sc = score(seed, p2);
+              discovered.push({ ...p2, sc, deepScan: true });
+            }catch(e){}
+          }
+        }
+      }
+    }
+
+    discovered.sort((a,b)=>b.sc.total-a.sc.total);
+    renderResults(discovered, []);
+    document.getElementById('resultsSection').style.display='block';
+    const deepCount = discovered.filter(d=>d.deepScan).length;
+    prog(100, `✅ Done — ${discovered.length} influencers found${deepCount>0?' ('+deepCount+' from deep scan)':''}`);
+    setTimeout(progHide, 3000);
+
+    if(discovered.length<10){
+      showErr('discErr',
+        `Only ${discovered.length} channels matched your filters. Try: increase "Active within" days, lower "Min Avg Views", widen subscriber range, or select more keywords.`);
+    }
+  }catch(e){
+    showErr('discErr', e.message);
+    progHide();
+  }
+  setBtn('discBtn',false,'🚀 Auto-Discover Similar Influencers');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Manual compare
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function compareManual(){
+  if(!seed){ showErr('manErr','Analyse a seed influencer first.'); return; }
+  const raw = document.getElementById('manInput').value.trim();
+  if(!raw){ showErr('manErr','Enter at least one handle.'); return; }
+  hideErr('manErr');
+  setBtn('manBtn',true,'Comparing…');
+  const handles = raw.split('\n').map(h=>h.trim()).filter(Boolean);
+  const manual=[], errors=[];
+
+  for(const h of handles){
+    try{
+      const ch = await yt.resolveChannel(h);
+      const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads;
+      const vids = uploadsId
+        ? await yt.videosByPlaylist(uploadsId,15)
+        : await yt.videosBySearch(ch.id,15);
+      const p2 = buildProfile(ch,vids,cats);
+      manual.push({...p2, sc:score(seed,p2), manual:true});
+    }catch(e){
+      errors.push({name:h, err:e.message, manual:true});
+    }
+  }
+
+  const all = [...manual,...discovered].sort((a,b)=>(b.sc?.total||0)-(a.sc?.total||0));
+  renderResults(
+    all.filter(c=>!c.manual),
+    all.filter(c=> c.manual),
+    errors
+  );
+  document.getElementById('resultsSection').style.display='block';
+  setBtn('manBtn',false,'📊 Compare These Influencers');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Render results
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderResults(auto, manual=[], errors=[]){
+  const all=[...manual,...auto];
+  const valid=all.filter(c=>!c.err);
+  const body=document.getElementById('resultsBody');
+  if(!valid.length&&!errors.length){
+    body.innerHTML='<div class="empty">No results yet. Use Auto-Discover or add handles manually.</div>';
+    return;
+  }
+  body.innerHTML=`
+    <div class="res-ctrl">
+      <span class="res-count">${valid.length} influencer${valid.length!==1?'s':''} ranked</span>
+      <button class="btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+    </div>
+    ${errors.map(e=>`<div class="err-item">❌ "${esc(e.name)}": ${esc(e.err)}</div>`).join('')}
+    <div class="grid">${valid.map(channelCard).join('')}</div>`;
+}
+
+function channelCard(p){
+  const s   = p.sc?.total||0;
+  const bd  = p.sc||{};
+  const col = scColor(s);
+  const demo= demographics(p);
+  const did = 'dm_'+(p.id||'').replace(/[^a-z0-9]/gi,'_');
+
+  const actBadge = p.daysSince<=4
+    ? `<span class="act-active">● ACTIVE</span>`
+    : p.daysSince<=14
+      ? `<span class="act-semi">● SEMI-ACTIVE</span>`
+      : `<span class="act-dead">● INACTIVE</span>`;
+
+  return `<div class="ch-card${p.manual?' manual-card':''}">
+    ${p.manual?'<span class="manual-badge">Manual</span>':p.deepScan?'<span class="deep-badge">🔭 Deep Scan</span>':''}
+    <div class="ch-head">
+      <img src="${esc(p.thumb)}" onerror="this.style.display='none'" />
+      <div class="ch-info">
+        <div class="ch-name">${esc(p.name)}</div>
+        <div class="ch-handle">
+          ${p.handle?'@'+esc(p.handle):''}
+          <a class="visit" href="${ytUrl(p)}" target="_blank">▶ Visit</a>
+        </div>
+        <span class="cat-sm">${esc(p.cat)}</span>
+      </div>
+      <div class="score-col">
+        <span class="score-n" style="color:${col}">${s}</span>
+        <span class="score-tag" style="color:${col}">${scLabel(s)}</span>
+      </div>
+    </div>
+
+    <div class="mini">
+      <span>👥 ${fmt(p.subs)}</span>
+      <span>👁 ${fmt(p.avgViews)} avg views</span>
+      <span>📊 ${p.subs>0?((p.avgViews/p.subs)*100).toFixed(1):0}% reach</span>
+      <span>❤️ ${p.avgER.toFixed(2)}% ER</span>
+      ${p.country?`<span>🌍 ${p.country}</span>`:''}
+      ${p.language&&p.language!=='english'?`<span>🗣 ${p.language}</span>`:''}
+    </div>
+
+    <div class="act-row">
+      ${actBadge}
+      <span class="last-p">Last posted: ${p.lastDate?daysLabel(p.daysSince):'Unknown'}</span>
+    </div>
+
+    <div class="bar-wrap">
+      ${bar('Content DNA',   bd.contentDNA||0,        30, col)}
+      ${bar('Reach Quality', bd.reachQuality||0,      25, col)}
+      ${bar('Engagement',    bd.engagementDepth||0,   20, col)}
+      ${bar('Niche Fit',     bd.nicheFit||0,          15, col)}
+      ${bar('Scale',         bd.scaleProximity||0,    10, col)}
+    </div>
+
+    ${p.sc?.shared?.length?`<div class="shared-row">
+      <span style="font-size:.7rem;color:var(--muted);font-weight:600">Shared:</span>
+      ${p.sc.shared.slice(0,6).map(k=>`<span class="chip-sm">${esc(k)}</span>`).join('')}
+    </div>`:''}
+
+    <button class="demo-tog" onclick="toggleDemo('${did}')">
+      ▸ Estimated Demographics
+    </button>
+    <div class="demo-body" id="${did}">
+      <div class="demo-row"><span>👥 Age group</span><span>${demo.age}</span></div>
+      <div class="demo-row"><span>⚥ Gender</span><span>${demo.gender}</span></div>
+      <div class="demo-row"><span>📍 Region</span><span>${demo.region}</span></div>
+      <div style="font-size:.67rem;color:var(--muted);text-align:right;margin-top:2px">Estimated · inferred from content signals</div>
+    </div>
+  </div>`;
+}
+
+function bar(lbl,val,max,col){
+  const pct=Math.min(100,(val/max)*100);
+  return `<div class="bar-row">
+    <span class="bar-lbl">${lbl}</span>
+    <div class="bar-bg"><div class="bar-fg" style="width:${pct}%;background:${col}"></div></div>
+    <span class="bar-val">${val}/${max}</span>
+  </div>`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CSV Export
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function exportCSV(){
+  if(!discovered.length){ alert('Run Auto-Discover first.'); return; }
+  const h=['Rank','Name','Handle','Subscribers','Avg_Views','Reach%','Language','Category','ER%',
+    'Last_Post_Days','Activity','Source',
+    'Score','Content_DNA','Reach_Quality','Engagement_Depth','Niche_Fit','Scale','Shared_Topics',
+    'Est_Age','Est_Gender','Est_Region'];
+  const rows=discovered.map((p,i)=>{
+    const bd=p.sc||{};
+    const dm=demographics(p);
+    const act=p.daysSince<=4?'Active':p.daysSince<=14?'Semi-Active':'Inactive';
+    const reach=p.subs>0?((p.avgViews/p.subs)*100).toFixed(1):'0';
+    const src=p.manual?'Manual':p.deepScan?'Deep Scan':'Auto';
+    return [i+1,`"${(p.name||'').replace(/"/g,'""')}"`,p.handle||'',p.subs,
+      p.avgViews||0,reach,p.language||'',`"${p.cat||''}"`,p.avgER.toFixed(3),
+      Math.round(p.daysSince)||'?',act,src,
+      p.sc?.total||0,bd.contentDNA||0,bd.reachQuality||0,bd.engagementDepth||0,
+      bd.nicheFit||0,bd.scaleProximity||0,
+      `"${(p.sc?.shared||[]).join(', ')}"`,
+      `"${dm.age}"`,`"${dm.gender}"`,`"${dm.region}"`].join(',');
+  });
+  const csv=[h.join(','),...rows].join('\r\n');
+  const a=Object.assign(document.createElement('a'),{
+    href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),
+    download:`influmatch_${new Date().toISOString().slice(0,10)}.csv`
+  });
+  a.click();
+}
+</script>
+</body>
+</html>
